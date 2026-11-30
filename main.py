@@ -1,5 +1,6 @@
 from fastapi import FastAPI
 from pydantic import BaseModel
+from openai import OpenAI
 
 app = FastAPI(title="Jarvis AI")
 
@@ -16,7 +17,13 @@ def health():
 
 @app.post("/chat")
 def chat(request: ChatRequest):
+    client = OpenAI()
+    response = client.chat.completions.create(
+        model="gpt-4.1-mini",
+        messages=[
+            {"role": "user", "content": request.message}
+        ]
+    )
     return {
-        "reply": "Hello! I am Jarvis. You said: "
-        + request.message
+        "reply": response.choices[0].message.content
     }
